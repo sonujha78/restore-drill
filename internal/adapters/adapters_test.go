@@ -91,6 +91,7 @@ func sqliteTarget(dir string) config.Target {
 		Name: "sq", Type: "sqlite",
 		Location: config.Location{Dir: dir, Pattern: "notes-*.db"},
 		Manifest: "SHA256SUMS", RPO: dur(2 * time.Hour), RTO: dur(time.Minute), MinBytes: 1,
+		Frequency: dur(time.Hour), Retention: config.Retention{MinCopies: 1, MaxCopies: 7},
 		Canary:    &config.Canary{Table: "rdr_canary", Column: "written_at"},
 		Structure: config.Structure{Tables: []config.TableSpec{{Name: "notes", Columns: []string{"id", "title"}}}},
 		Content:   config.Content{RowCounts: []config.RowCount{{Table: "notes", Min: 1, Max: 100}}},
@@ -103,6 +104,7 @@ func tarTarget(dir string) config.Target {
 		Name: "tr", Type: "tar_gz",
 		Location: config.Location{Dir: dir, Pattern: "files-*.tar.gz"},
 		Manifest: "SHA256SUMS", RPO: dur(2 * time.Hour), RTO: dur(time.Minute), MinBytes: 1,
+		Frequency: dur(time.Hour), Retention: config.Retention{MinCopies: 1, MaxCopies: 7},
 		Canary:    &config.Canary{Path: "data/canary.txt"},
 		Structure: config.Structure{Paths: []string{"data/canary.txt", "config/app.conf"}},
 		AppChecks: []config.AppCheck{{Name: "has-schema-version", Command: "grep -c schema_version config/app.conf", Expect: "1"}},
@@ -140,8 +142,8 @@ func TestAdaptersCoverEveryArtifactKind(t *testing.T) {
 
 func TestAdaptersSQLiteBackupIsDrilledEndToEnd(t *testing.T) {
 	dir, base := t.TempDir(), t.TempDir()
-	makeSQLite(t, dir, "notes-20261127T100000Z.db", 5, time.Now().Add(-10*time.Minute))
-	writeManifest(t, dir, "notes-20261127T100000Z.db")
+	makeSQLite(t, dir, nowName("notes-", ".db"), 5, time.Now().Add(-10*time.Minute))
+	writeManifest(t, dir, nowName("notes-", ".db"))
 	res := runDrill(t, sqliteTarget(dir), base)
 	tr := res.Targets[0]
 	if tr.Status != drill.StatusVerified || res.Gate.Exit != exitcode.OK {
@@ -181,7 +183,7 @@ func TestAdaptersEmptySQLiteBackupFails(t *testing.T) {
 
 func TestAdaptersTarBackupIsDrilledEndToEnd(t *testing.T) {
 	dir, base := t.TempDir(), t.TempDir()
-	name := "files-20261127T100000Z.tar.gz"
+	name := nowName("files-", ".tar.gz")
 	makeTarGz(t, filepath.Join(dir, name), []tarFile{
 		{"data/canary.txt", time.Now().Add(-5*time.Minute).UTC().Format(time.RFC3339) + "\n"},
 		{"config/app.conf", "schema_version=3\n"},
@@ -237,4 +239,9 @@ func TestAdaptersPostgresRefusesAContainerThatIsNotRdr(t *testing.T) {
 	if res.Gate.Exit != exitcode.Degraded {
 		t.Fatalf("gate = %d, want 1", res.Gate.Exit)
 	}
+}
+
+// nowName makes a backup file name stamped with the current UTC time.
+func nowName(prefix, suffix string) string {
+	return prefix + time.Now().UTC().Format("20060102T150405Z") + suffix
 }

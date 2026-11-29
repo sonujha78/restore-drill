@@ -32,6 +32,7 @@ func drillCmd(args []string, stdout, stderr io.Writer) int {
 	targets := fset.String("target", "", "comma separated target names (default: all)")
 	outDir := fset.String("out", "out", "directory for the drill result file")
 	base := fset.String("sandbox-base", filepath.Join(os.TempDir(), "rdr-drill"), "directory for file based sandboxes")
+	override := fset.String("override-reason", "", "accept a degraded gate (exit 1 becomes 0); the reason is recorded. Never overrides a failure")
 	if err := fset.Parse(args); err != nil {
 		return exitcode.ToolError
 	}
@@ -50,7 +51,13 @@ func drillCmd(args []string, stdout, stderr io.Writer) int {
 			names = append(names, n)
 		}
 	}
-	res, err := drill.Run(cfg, drill.Options{Targets: names, Clock: clock.Real{}, SandboxBase: *base})
+	overrideSet := false
+	fset.Visit(func(f *flag.Flag) {
+		if f.Name == "override-reason" {
+			overrideSet = true
+		}
+	})
+	res, err := drill.Run(cfg, drill.Options{Targets: names, Clock: clock.Real{}, SandboxBase: *base, OverrideSet: overrideSet, OverrideReason: *override})
 	if err != nil {
 		fmt.Fprintf(stderr, "restore-drill: %v\n", err)
 		return exitcode.ToolError
@@ -76,6 +83,9 @@ func drillCmd(args []string, stdout, stderr io.Writer) int {
 	fmt.Fprintf(stdout, "gate: %s (exit %d)\n", res.Gate.Decision, res.Gate.Exit)
 	for _, r := range res.Gate.Reasons {
 		fmt.Fprintf(stdout, "  - %s\n", r)
+	}
+	if res.Gate.Override.Reason != "" {
+		fmt.Fprintf(stdout, "override reason: %s (applied: %v)\n", res.Gate.Override.Reason, res.Gate.Override.Applied)
 	}
 	fmt.Fprintf(stdout, "result %s\n", path)
 	return res.Gate.Exit

@@ -52,6 +52,10 @@ type Options struct {
 	SandboxBase string
 	// Artifact overrides the artifact layer (tests). Default: artifact.Run.
 	Artifact func(artifact.Params) []artifact.Result
+	// OverrideReason accepts a degraded gate. Empty means no override.
+	OverrideReason string
+	// OverrideSet says an override was asked for, even with an empty reason.
+	OverrideSet bool
 }
 
 // CheckResult is one check outcome, as recorded.
@@ -79,6 +83,21 @@ type TargetResult struct {
 	RTOStatus    string            `json:"rto_status"`
 	SampleHashes map[string]string `json:"sample_hashes"`
 	Notes        []string          `json:"notes"`
+	Chain        ChainResult       `json:"chain"`
+}
+
+// ChainResult is the recorded outcome of the chain checks of one target.
+type ChainResult struct {
+	Count    int            `json:"count"`
+	Newest   string         `json:"newest"`
+	AgeNs    *int64         `json:"age_ns"`
+	Findings []ChainFinding `json:"findings"`
+}
+
+// ChainFinding is one problem found in the chain.
+type ChainFinding struct {
+	Kind   string `json:"kind"`
+	Detail string `json:"detail"`
 }
 
 // Gate is the decision for the whole drill.
@@ -86,6 +105,14 @@ type Gate struct {
 	Exit     int      `json:"exit"`
 	Decision string   `json:"decision"`
 	Reasons  []string `json:"reasons"`
+	Override Override `json:"override"`
+}
+
+// Override records a human decision to accept a degraded gate. The reason is
+// always recorded. It never turns a failed gate into a pass.
+type Override struct {
+	Reason  string `json:"reason"`
+	Applied bool   `json:"applied"`
 }
 
 // Result is the recorded drill.

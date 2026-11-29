@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/sonujha78/restore-drill/internal/artifact"
+	"github.com/sonujha78/restore-drill/internal/chain"
 	"github.com/sonujha78/restore-drill/internal/config"
 	"github.com/sonujha78/restore-drill/internal/exitcode"
 	"github.com/sonujha78/restore-drill/internal/measure"
@@ -128,11 +129,18 @@ func Run(cfg *config.Config, opt Options) (*Result, error) {
 	}
 	started := opt.Clock.Now()
 	res := &Result{Version: ResultVersion, StartedAt: ts(started), Targets: []TargetResult{}}
+	chains := map[string]chain.Report{}
 	for _, t := range selected {
 		res.Targets = append(res.Targets, drillTarget(t, started, opt, art))
+		if bs, serr := chain.Scan(t); serr == nil {
+			chains[t.Name] = chain.Analyze(t, bs, started)
+		}
 	}
 	res.FinishedAt = ts(opt.Clock.Now())
 	res.Gate = Decide(res.Targets)
+	if err := Finalize(res, chains, opt); err != nil {
+		return nil, err
+	}
 	return res, nil
 }
 
