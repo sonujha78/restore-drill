@@ -17,7 +17,7 @@ import (
 func drillDir(t *testing.T, notes int) string {
 	t.Helper()
 	dir := t.TempDir()
-	name := "notes-20261127T100000Z.db"
+	name := "notes-" + time.Now().UTC().Format("20060102T150405Z") + ".db"
 	db, err := sql.Open("sqlite", filepath.Join(dir, name))
 	if err != nil {
 		t.Fatal(err)

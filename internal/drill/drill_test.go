@@ -75,7 +75,7 @@ func passArtifact(artifact.Params) []artifact.Result {
 func setup(t *testing.T, proves bool, mod func(f *fakeSession, tg *config.Target)) (*config.Config, Options, *fakeSession, *int) {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "b-20261127.bak"), []byte("x"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "b-20261127T095000Z.bak"), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	clk := clock.NewFake(at(10, 0, 0))
@@ -87,6 +87,8 @@ func setup(t *testing.T, proves bool, mod func(f *fakeSession, tg *config.Target
 		Manifest:  "SHA256SUMS",
 		RPO:       dur(2 * time.Hour),
 		RTO:       dur(10 * time.Minute),
+		Frequency: dur(time.Hour),
+		Retention: config.Retention{MinCopies: 1, MaxCopies: 7},
 		Canary:    &config.Canary{Table: "rdr_canary", Column: "written_at"},
 		Structure: config.Structure{Tables: []config.TableSpec{{Name: "orders", Columns: []string{"id"}}}},
 		Content:   config.Content{RowCounts: []config.RowCount{{Table: "orders", Min: 10, Max: 100}}},
@@ -149,7 +151,7 @@ func TestDrillHealthyTargetIsVerifiedWithTheWorkedNumbers(t *testing.T) {
 	if res.Gate.Exit != exitcode.OK || res.Gate.Decision != "ok" {
 		t.Fatalf("Gate = %+v, want exit 0 ok", res.Gate)
 	}
-	if tr.File != "b-20261127.bak" {
+	if tr.File != "b-20261127T095000Z.bak" {
 		t.Fatalf("File = %q, want the base name only", tr.File)
 	}
 	if res.StartedAt != "2026-11-27T10:00:00Z" || res.FinishedAt != "2026-11-27T10:06:40Z" {
@@ -284,7 +286,7 @@ func TestDrillArtifactFailureStopsBeforeRestore(t *testing.T) {
 
 func TestDrillNoBackupFileIsFailed(t *testing.T) {
 	cfg, opt, _, calls := setup(t, false, nil)
-	if err := os.Remove(filepath.Join(cfg.Targets[0].Location.Dir, "b-20261127.bak")); err != nil {
+	if err := os.Remove(filepath.Join(cfg.Targets[0].Location.Dir, "b-20261127T095000Z.bak")); err != nil {
 		t.Fatal(err)
 	}
 	tr := mustRun(t, cfg, opt).Targets[0]
@@ -469,5 +471,43 @@ func TestDrillResultFileIsWrittenAndNeverOverwritten(t *testing.T) {
 	}
 	if again, _ := os.ReadFile(p1); !bytes.Equal(again, want) {
 		t.Fatal("the first result file was changed by the second Write")
+	}
+}
+
+// ---------- the chain is part of every drill ----------
+
+func TestRunAddsTheChainAndDegradesOnTooFewCopies(t *testing.T) {
+	cfg, opt, _, _ := setup(t, false, func(f *fakeSession, tg *config.Target) {
+		tg.Frequency = dur(time.Hour)
+		tg.Retention = config.Retention{MinCopies: 3, MaxCopies: 7}
+		tg.Location.Pattern = "b-*.bak"
+	})
+	res := mustRun(t, cfg, opt)
+	tr := res.Targets[0]
+	if tr.Chain.Count != 1 {
+		t.Fatalf("Chain.Count = %d, want 1 backup counted", tr.Chain.Count)
+	}
+	if tr.Status != StatusVerified || res.Gate.Exit != exitcode.Degraded {
+		t.Fatalf("status %q, gate %d, want verified and degraded (too few copies)", tr.Status, res.Gate.Exit)
+	}
+}
+
+func TestRunOverrideReasonIsRecorded(t *testing.T) {
+	cfg, opt, _, _ := setup(t, false, func(f *fakeSession, tg *config.Target) {
+		tg.Frequency = dur(time.Hour)
+		tg.Retention = config.Retention{MinCopies: 3, MaxCopies: 7}
+	})
+	opt.OverrideSet, opt.OverrideReason = true, "planned maintenance"
+	res := mustRun(t, cfg, opt)
+	if res.Gate.Exit != exitcode.OK || res.Gate.Override.Reason != "planned maintenance" || !res.Gate.Override.Applied {
+		t.Fatalf("gate = %+v, want exit 0 with the reason applied", res.Gate)
+	}
+}
+
+func TestRunRejectsAnEmptyOverrideReason(t *testing.T) {
+	cfg, opt, _, _ := setup(t, false, nil)
+	opt.OverrideSet, opt.OverrideReason = true, "  "
+	if _, err := Run(cfg, opt); err == nil {
+		t.Fatal("Run accepted an override with an empty reason")
 	}
 }
