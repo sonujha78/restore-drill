@@ -56,7 +56,7 @@ Only `rdr-` named containers, network, volume and port 19432 are used.
 
 ## Build log: what, why, result
 
-Every step was a small branch and PR (#1 to #16), tests first, a real failing assertion before the fix, and a real-data check (real Postgres, real files) gating the commit.
+Work went in as small branches and PRs (#1 to #16), tests first, with real-data checks (real Postgres, real files) gating commits. Where a test did not fail the right way first (Step 5), a mutation proof was used instead.
 
 | Step | What | Why | Result (from the recorded runs) |
 |---|---|---|---|
@@ -145,7 +145,7 @@ Truncate, bit flip and 0-byte file on every type: exit 2, status `failed`. Bit f
 - Not built (stretch goals): WAL point-in-time recovery, what-if command, Prometheus metrics, scheduler, size-based RTO prediction, chat notifications.
 - Cleanup of `max_copies` excess is only reported, never done.
 
-## Interview talking points
+## Key takeaways
 
 - Why "exit 0" is not a restore: an empty database restores perfectly; the canary and row-count checks are what fail it.
 - Why RPO comes from a canary row inside the data and not from the file mtime, and why only counts and hashes ever leave the database.
