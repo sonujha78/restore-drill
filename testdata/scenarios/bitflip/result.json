@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "started_at": "2026-11-29T10:05:24.501214472Z",
+  "finished_at": "2026-11-29T10:05:24.501675983Z",
+  "targets": [
+    {
+      "name": "sqlite-notes",
+      "type": "sqlite",
+      "status": "failed",
+      "file": "notes-20261129T100521Z.db",
+      "checks": [
+        {
+          "name": "exists",
+          "status": "pass",
+          "detail": "regular file"
+        },
+        {
+          "name": "size",
+          "status": "pass",
+          "detail": "40960 bytes (min 4096)"
+        },
+        {
+          "name": "checksum",
+          "status": "fail",
+          "detail": "sha256 differs from manifest (manifest 6cbd60838466..., file c03f4bac61e0...)"
+        },
+        {
+          "name": "header",
+          "status": "pass",
+          "detail": "magic ok, page size 4096"
+        },
+        {
+          "name": "readable",
+          "status": "pass",
+          "detail": "10 pages, size matches header (full integrity_check runs after restore)"
+        },
+        {
+          "name": "restore",
+          "status": "unverified",
+          "detail": "not attempted because an artifact check failed"
+        }
+      ],
+      "reasons": [
+        "fail checksum: sha256 differs from manifest (manifest 6cbd60838466..., file c03f4bac61e0...)",
+        "unverified restore: not attempted because an artifact check failed"
+      ],
+      "canary_at": "",
+      "rpo_ns": null,
+      "rpo_target_ns": 7200000000000,
+      "rpo_status": "unknown",
+      "rpo_reason": "",
+      "rto_ns": null,
+      "rto_target_ns": 60000000000,
+      "rto_status": "unknown",
+      "sample_hashes": {},
+      "notes": [],
+      "chain": {
+        "count": 1,
+        "newest": "notes-20261129T100521Z.db",
+        "age_ns": 3501214472,
+        "findings": []
+      }
+    }
+  ],
+  "gate": {
+    "exit": 2,
+    "decision": "not_restorable",
+    "reasons": [
+      "sqlite-notes: not restorable, a check failed"
+    ],
+    "override": {
+      "reason": "",
+      "applied": false
+    }
+  }
+}

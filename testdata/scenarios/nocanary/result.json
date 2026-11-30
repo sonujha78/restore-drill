@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "started_at": "2026-11-29T10:05:25.183273086Z",
+  "finished_at": "2026-11-29T10:05:25.185506205Z",
+  "targets": [
+    {
+      "name": "sqlite-nocanary",
+      "type": "sqlite",
+      "status": "unverified",
+      "file": "nocanary-20261129T100521Z.db",
+      "checks": [
+        {
+          "name": "exists",
+          "status": "pass",
+          "detail": "regular file"
+        },
+        {
+          "name": "size",
+          "status": "pass",
+          "detail": "36864 bytes (min 4096)"
+        },
+        {
+          "name": "checksum",
+          "status": "pass",
+          "detail": "sha256 matches manifest (e929f451216e...)"
+        },
+        {
+          "name": "header",
+          "status": "pass",
+          "detail": "magic ok, page size 4096"
+        },
+        {
+          "name": "readable",
+          "status": "pass",
+          "detail": "9 pages, size matches header (full integrity_check runs after restore)"
+        },
+        {
+          "name": "restore",
+          "status": "pass",
+          "detail": "restored into a throwaway sandbox"
+        },
+        {
+          "name": "integrity",
+          "status": "pass",
+          "detail": "integrity_check returned ok"
+        },
+        {
+          "name": "structure:table:notes",
+          "status": "pass",
+          "detail": "table present with all 4 expected columns"
+        },
+        {
+          "name": "content:rows:notes",
+          "status": "pass",
+          "detail": "150 rows (allowed 100..100000)"
+        },
+        {
+          "name": "content:hash:notes",
+          "status": "pass",
+          "detail": "sha256 of the first 20 rows = 3a067e92e04a... (recorded as evidence, not compared with a known value)"
+        },
+        {
+          "name": "canary",
+          "status": "unverified",
+          "detail": "no canary configured, RPO cannot be measured"
+        },
+        {
+          "name": "app:no-empty-titles",
+          "status": "pass",
+          "detail": "returned the expected result 0"
+        }
+      ],
+      "reasons": [
+        "unverified canary: no canary configured, RPO cannot be measured"
+      ],
+      "canary_at": "",
+      "rpo_ns": null,
+      "rpo_target_ns": 7200000000000,
+      "rpo_status": "unknown",
+      "rpo_reason": "no canary configured, age of newest data cannot be measured",
+      "rto_ns": 1664790,
+      "rto_target_ns": 60000000000,
+      "rto_status": "within",
+      "sample_hashes": {
+        "notes": "3a067e92e04a2c39a44bf14ae4dc59f584e44145c541ece5cb8b21449ba6a497"
+      },
+      "notes": [],
+      "chain": {
+        "count": 1,
+        "newest": "nocanary-20261129T100521Z.db",
+        "age_ns": 4183273086,
+        "findings": []
+      }
+    }
+  ],
+  "gate": {
+    "exit": 1,
+    "decision": "degraded",
+    "reasons": [
+      "sqlite-nocanary: could not be fully verified"
+    ],
+    "override": {
+      "reason": "",
+      "applied": false
+    }
+  }
+}

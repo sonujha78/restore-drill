@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "started_at": "2026-11-29T10:05:22.461162101Z",
+  "finished_at": "2026-11-29T10:05:24.323163813Z",
+  "targets": [
+    {
+      "name": "pg-orders",
+      "type": "postgres_dump",
+      "status": "verified",
+      "file": "orders-20261129T100521Z.dump",
+      "checks": [
+        {
+          "name": "exists",
+          "status": "pass",
+          "detail": "regular file"
+        },
+        {
+          "name": "size",
+          "status": "pass",
+          "detail": "12757 bytes (min 2048)"
+        },
+        {
+          "name": "checksum",
+          "status": "pass",
+          "detail": "sha256 matches manifest (6bf57df018fb...)"
+        },
+        {
+          "name": "header",
+          "status": "pass",
+          "detail": "custom-format archive, version 1.15"
+        },
+        {
+          "name": "readable",
+          "status": "pass",
+          "detail": "the restore completed successfully, so the backup was read end to end (this does not prove the data inside is uncorrupted)"
+        },
+        {
+          "name": "restore",
+          "status": "pass",
+          "detail": "restored into a throwaway sandbox"
+        },
+        {
+          "name": "structure:table:customers",
+          "status": "pass",
+          "detail": "table present with all 3 expected columns"
+        },
+        {
+          "name": "structure:table:orders",
+          "status": "pass",
+          "detail": "table present with all 4 expected columns"
+        },
+        {
+          "name": "structure:table:rdr_canary",
+          "status": "pass",
+          "detail": "table present with all 2 expected columns"
+        },
+        {
+          "name": "content:rows:customers",
+          "status": "pass",
+          "detail": "120 rows (allowed 50..5000)"
+        },
+        {
+          "name": "content:hash:customers",
+          "status": "pass",
+          "detail": "sha256 of the first 20 rows = 959643d4e406... (recorded as evidence, not compared with a known value)"
+        },
+        {
+          "name": "content:rows:orders",
+          "status": "pass",
+          "detail": "600 rows (allowed 200..50000)"
+        },
+        {
+          "name": "content:hash:orders",
+          "status": "pass",
+          "detail": "sha256 of the first 20 rows = 71529d07a2bf... (recorded as evidence, not compared with a known value)"
+        },
+        {
+          "name": "canary",
+          "status": "pass",
+          "detail": "newest canary 2026-11-29T10:05:22Z, age 429.438101ms"
+        },
+        {
+          "name": "app:no-negative-amounts",
+          "status": "pass",
+          "detail": "returned the expected result 0"
+        }
+      ],
+      "reasons": [],
+      "canary_at": "2026-11-29T10:05:22.031724Z",
+      "rpo_ns": 429438101,
+      "rpo_target_ns": 7200000000000,
+      "rpo_status": "within",
+      "rpo_reason": "",
+      "rto_ns": 1438819169,
+      "rto_target_ns": 60000000000,
+      "rto_status": "within",
+      "sample_hashes": {
+        "customers": "959643d4e406f91f39010f847b79c3e31838cffac0647244043150cf1aa2c317",
+        "orders": "71529d07a2bf7e68b1384cbc7d6aa0b9beae31c1502ed4c09c529c7feb3809d5"
+      },
+      "notes": [],
+      "chain": {
+        "count": 1,
+        "newest": "orders-20261129T100521Z.dump",
+        "age_ns": 1461162101,
+        "findings": []
+      }
+    },
+    {
+      "name": "sqlite-notes",
+      "type": "sqlite",
+      "status": "verified",
+      "file": "notes-20261129T100521Z.db",
+      "checks": [
+        {
+          "name": "exists",
+          "status": "pass",
+          "detail": "regular file"
+        },
+        {
+          "name": "size",
+          "status": "pass",
+          "detail": "40960 bytes (min 4096)"
+        },
+        {
+          "name": "checksum",
+          "status": "pass",
+          "detail": "sha256 matches manifest (6cbd60838466...)"
+        },
+        {
+          "name": "header",
+          "status": "pass",
+          "detail": "magic ok, page size 4096"
+        },
+        {
+          "name": "readable",
+          "status": "pass",
+          "detail": "10 pages, size matches header (full integrity_check runs after restore)"
+        },
+        {
+          "name": "restore",
+          "status": "pass",
+          "detail": "restored into a throwaway sandbox"
+        },
+        {
+          "name": "integrity",
+          "status": "pass",
+          "detail": "integrity_check returned ok"
+        },
+        {
+          "name": "structure:table:notes",
+          "status": "pass",
+          "detail": "table present with all 4 expected columns"
+        },
+        {
+          "name": "structure:table:rdr_canary",
+          "status": "pass",
+          "detail": "table present with all 2 expected columns"
+        },
+        {
+          "name": "content:rows:notes",
+          "status": "pass",
+          "detail": "150 rows (allowed 100..100000)"
+        },
+        {
+          "name": "content:hash:notes",
+          "status": "pass",
+          "detail": "sha256 of the first 20 rows = eb8d98815ec1... (recorded as evidence, not compared with a known value)"
+        },
+        {
+          "name": "canary",
+          "status": "pass",
+          "detail": "newest canary 2026-11-29T10:05:22Z, age 229.533101ms"
+        },
+        {
+          "name": "app:no-empty-titles",
+          "status": "pass",
+          "detail": "returned the expected result 0"
+        }
+      ],
+      "reasons": [],
+      "canary_at": "2026-11-29T10:05:22.231629Z",
+      "rpo_ns": 229533101,
+      "rpo_target_ns": 7200000000000,
+      "rpo_status": "within",
+      "rpo_reason": "",
+      "rto_ns": 2472583,
+      "rto_target_ns": 60000000000,
+      "rto_status": "within",
+      "sample_hashes": {
+        "notes": "eb8d98815ec16874fa3fb17f310a09597891888a13a5653d65af63af53dbfc74"
+      },
+      "notes": [],
+      "chain": {
+        "count": 1,
+        "newest": "notes-20261129T100521Z.db",
+        "age_ns": 1461162101,
+        "findings": []
+      }
+    },
+    {
+      "name": "files-tar",
+      "type": "tar_gz",
+      "status": "verified",
+      "file": "files-20261129T100521Z.tar.gz",
+      "checks": [
+        {
+          "name": "exists",
+          "status": "pass",
+          "detail": "regular file"
+        },
+        {
+          "name": "size",
+          "status": "pass",
+          "detail": "12963 bytes (min 1024)"
+        },
+        {
+          "name": "checksum",
+          "status": "pass",
+          "detail": "sha256 matches manifest (38b6a3dc26bf...)"
+        },
+        {
+          "name": "readable",
+          "status": "pass",
+          "detail": "gzip and tar read end to end: 25 entries, 16271 bytes"
+        },
+        {
+          "name": "restore",
+          "status": "pass",
+          "detail": "restored into a throwaway sandbox"
+        },
+        {
+          "name": "structure:path:data/canary.txt",
+          "status": "pass",
+          "detail": "path exists"
+        },
+        {
+          "name": "structure:path:data/docs",
+          "status": "pass",
+          "detail": "path exists"
+        },
+        {
+          "name": "structure:path:config/app.conf",
+          "status": "pass",
+          "detail": "path exists"
+        },
+        {
+          "name": "canary",
+          "status": "pass",
+          "detail": "newest canary 2026-11-29T10:05:22Z, age 461.162101ms"
+        },
+        {
+          "name": "app:app-conf-has-schema-version",
+          "status": "pass",
+          "detail": "returned the expected result 1"
+        }
+      ],
+      "reasons": [],
+      "canary_at": "2026-11-29T10:05:22Z",
+      "rpo_ns": 461162101,
+      "rpo_target_ns": 7200000000000,
+      "rpo_status": "within",
+      "rpo_reason": "",
+      "rto_ns": 3931110,
+      "rto_target_ns": 60000000000,
+      "rto_status": "within",
+      "sample_hashes": {},
+      "notes": [],
+      "chain": {
+        "count": 1,
+        "newest": "files-20261129T100521Z.tar.gz",
+        "age_ns": 1461162101,
+        "findings": []
+      }
+    }
+  ],
+  "gate": {
+    "exit": 0,
+    "decision": "ok",
+    "reasons": [],
+    "override": {
+      "reason": "",
+      "applied": false
+    }
+  }
+}

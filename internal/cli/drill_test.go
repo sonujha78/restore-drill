@@ -154,3 +154,28 @@ func TestDrillCmdUsageErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestReportCommandReplaysARecordedResultIdentically(t *testing.T) {
+	_, _, _, outDir := drillRun(t, drillCfgFor(t, drillDir(t, 5), true))
+	files, _ := filepath.Glob(filepath.Join(outDir, "drill-*.json"))
+	if len(files) != 1 {
+		t.Fatalf("want one result file, got %v", files)
+	}
+	c1, o1, e1 := run("report", "--result", files[0])
+	c2, o2, _ := run("report", "--result", files[0])
+	if c1 != 0 || o1 == "" || o1 != o2 || c2 != 0 {
+		t.Fatalf("exit %d/%d, replay differs or empty (stderr %q)", c1, c2, e1)
+	}
+	if !strings.Contains(o1, "# Restore drill report") {
+		t.Fatalf("not a report: %q", o1)
+	}
+}
+
+func TestReportCommandUsageErrors(t *testing.T) {
+	if code, _, _ := run("report"); code != 3 {
+		t.Fatalf("exit %d, want 3", code)
+	}
+	if code, _, _ := run("report", "--result", filepath.Join(t.TempDir(), "nope.json")); code != 3 {
+		t.Fatalf("exit %d, want 3 for a missing file", code)
+	}
+}

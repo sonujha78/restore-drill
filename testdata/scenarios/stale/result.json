@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "started_at": "2026-11-29T10:05:24.916806841Z",
+  "finished_at": "2026-11-29T10:05:24.919458285Z",
+  "targets": [
+    {
+      "name": "sqlite-notes",
+      "type": "sqlite",
+      "status": "verified",
+      "file": "notes-20261129T100521Z.db",
+      "checks": [
+        {
+          "name": "exists",
+          "status": "pass",
+          "detail": "regular file"
+        },
+        {
+          "name": "size",
+          "status": "pass",
+          "detail": "40960 bytes (min 4096)"
+        },
+        {
+          "name": "checksum",
+          "status": "pass",
+          "detail": "sha256 matches manifest (6cbd60838466...)"
+        },
+        {
+          "name": "header",
+          "status": "pass",
+          "detail": "magic ok, page size 4096"
+        },
+        {
+          "name": "readable",
+          "status": "pass",
+          "detail": "10 pages, size matches header (full integrity_check runs after restore)"
+        },
+        {
+          "name": "restore",
+          "status": "pass",
+          "detail": "restored into a throwaway sandbox"
+        },
+        {
+          "name": "integrity",
+          "status": "pass",
+          "detail": "integrity_check returned ok"
+        },
+        {
+          "name": "structure:table:notes",
+          "status": "pass",
+          "detail": "table present with all 4 expected columns"
+        },
+        {
+          "name": "structure:table:rdr_canary",
+          "status": "pass",
+          "detail": "table present with all 2 expected columns"
+        },
+        {
+          "name": "content:rows:notes",
+          "status": "pass",
+          "detail": "150 rows (allowed 100..100000)"
+        },
+        {
+          "name": "content:hash:notes",
+          "status": "pass",
+          "detail": "sha256 of the first 20 rows = eb8d98815ec1... (recorded as evidence, not compared with a known value)"
+        },
+        {
+          "name": "canary",
+          "status": "pass",
+          "detail": "newest canary 2026-11-29T10:05:22Z, age 2.685177841s"
+        },
+        {
+          "name": "app:no-empty-titles",
+          "status": "pass",
+          "detail": "returned the expected result 0"
+        }
+      ],
+      "reasons": [],
+      "canary_at": "2026-11-29T10:05:22.231629Z",
+      "rpo_ns": 2685177841,
+      "rpo_target_ns": 1000000,
+      "rpo_status": "over",
+      "rpo_reason": "",
+      "rto_ns": 2081764,
+      "rto_target_ns": 60000000000,
+      "rto_status": "within",
+      "sample_hashes": {
+        "notes": "eb8d98815ec16874fa3fb17f310a09597891888a13a5653d65af63af53dbfc74"
+      },
+      "notes": [],
+      "chain": {
+        "count": 1,
+        "newest": "notes-20261129T100521Z.db",
+        "age_ns": 3916806841,
+        "findings": [
+          {
+            "kind": "stale",
+            "detail": "newest backup notes-20261129T100521Z.db is 3.916806841s old, older than the RPO target 1ms"
+          }
+        ]
+      }
+    }
+  ],
+  "gate": {
+    "exit": 1,
+    "decision": "degraded",
+    "reasons": [
+      "sqlite-notes: RPO is over its target",
+      "sqlite-notes: chain stale: newest backup notes-20261129T100521Z.db is 3.916806841s old, older than the RPO target 1ms"
+    ],
+    "override": {
+      "reason": "",
+      "applied": false
+    }
+  }
+}

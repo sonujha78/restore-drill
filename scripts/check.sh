@@ -42,4 +42,7 @@ case "$out" in
     ;;
 esac
 
+echo "== replay recorded scenarios"
+./scripts/replay.sh
+
 echo "GATE: PASS"
