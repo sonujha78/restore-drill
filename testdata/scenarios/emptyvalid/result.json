@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "started_at": "2026-11-29T10:05:24.797726819Z",
+  "finished_at": "2026-11-29T10:05:24.799936171Z",
+  "targets": [
+    {
+      "name": "sqlite-notes",
+      "type": "sqlite",
+      "status": "failed",
+      "file": "notes-20261129T100521Z.db",
+      "checks": [
+        {
+          "name": "exists",
+          "status": "pass",
+          "detail": "regular file"
+        },
+        {
+          "name": "size",
+          "status": "pass",
+          "detail": "12288 bytes (min 4096)"
+        },
+        {
+          "name": "checksum",
+          "status": "pass",
+          "detail": "sha256 matches manifest (c2fbe4ce2fe2...)"
+        },
+        {
+          "name": "header",
+          "status": "pass",
+          "detail": "magic ok, page size 4096"
+        },
+        {
+          "name": "readable",
+          "status": "pass",
+          "detail": "3 pages, size matches header (full integrity_check runs after restore)"
+        },
+        {
+          "name": "restore",
+          "status": "pass",
+          "detail": "restored into a throwaway sandbox"
+        },
+        {
+          "name": "integrity",
+          "status": "pass",
+          "detail": "integrity_check returned ok"
+        },
+        {
+          "name": "structure:table:notes",
+          "status": "pass",
+          "detail": "table present with all 4 expected columns"
+        },
+        {
+          "name": "structure:table:rdr_canary",
+          "status": "pass",
+          "detail": "table present with all 2 expected columns"
+        },
+        {
+          "name": "content:rows:notes",
+          "status": "fail",
+          "detail": "0 rows, allowed 100..100000"
+        },
+        {
+          "name": "content:hash:notes",
+          "status": "unverified",
+          "detail": "no rows to sample"
+        },
+        {
+          "name": "canary",
+          "status": "fail",
+          "detail": "no canary row found in the backup (empty or wrong data)"
+        },
+        {
+          "name": "app:no-empty-titles",
+          "status": "pass",
+          "detail": "returned the expected result 0"
+        }
+      ],
+      "reasons": [
+        "fail content:rows:notes: 0 rows, allowed 100..100000",
+        "unverified content:hash:notes: no rows to sample",
+        "fail canary: no canary row found in the backup (empty or wrong data)"
+      ],
+      "canary_at": "",
+      "rpo_ns": null,
+      "rpo_target_ns": 7200000000000,
+      "rpo_status": "unknown",
+      "rpo_reason": "the canary could not be read",
+      "rto_ns": null,
+      "rto_target_ns": 60000000000,
+      "rto_status": "unknown",
+      "sample_hashes": {},
+      "notes": [],
+      "chain": {
+        "count": 1,
+        "newest": "notes-20261129T100521Z.db",
+        "age_ns": 3797726819,
+        "findings": []
+      }
+    }
+  ],
+  "gate": {
+    "exit": 2,
+    "decision": "not_restorable",
+    "reasons": [
+      "sqlite-notes: not restorable, a check failed"
+    ],
+    "override": {
+      "reason": "",
+      "applied": false
+    }
+  }
+}

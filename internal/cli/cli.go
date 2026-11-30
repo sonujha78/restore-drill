@@ -41,6 +41,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return verifyCmd(args[1:], stdout, stderr)
 	case "drill":
 		return drillCmd(args[1:], stdout, stderr)
+	case "report":
+		return reportCmd(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "restore-drill: unknown command %q\n%s\n", args[0], usage)
 		return exitcode.ToolError
